@@ -1,0 +1,38 @@
+name: teste
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  integracao:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Apenas_Teste_123!"
+        ports:
+          - 1433:1433
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Aguardar o SQL Server e carregar o banco de exemplo
+        run: |
+          id="${{ job.services.sqlserver.id }}"
+          sqlcmd() { docker exec -i "$id" /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P 'Apenas_Teste_123!' "$@"; }
+          for i in $(seq 1 60); do sqlcmd -Q "SELECT 1" >/dev/null 2>&1 && break; sleep 2; done
+          docker cp sql/banco_exemplo.sql "$id":/tmp/banco.sql
+          sqlcmd -i /tmp/banco.sql
+      - run: npm test
+        env:
+          MSSQL_CONNECTION_STRING: "Server=localhost,1433;Database=mcp_demo;User Id=claude_leitura;Password=Troque_Esta_Senha_123!;Encrypt=true;TrustServerCertificate=true"

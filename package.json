@@ -1,1 +1,20 @@
-{"type": "module"}
+{
+  "name": "mcp-sql-server-demo",
+  "version": "1.0.0",
+  "description": "Servidor MCP de demonstração, somente leitura, para Microsoft SQL Server",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "mssql": "^12.8.4",
+    "zod": "^4.6.7"
+  }
+}
